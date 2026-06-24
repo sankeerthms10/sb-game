@@ -69,7 +69,7 @@ class AudioManager {
       // Cancel any ongoing speech
       speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance('STOP GAUTHAM STOP!');
+      const utterance = new SpeechSynthesisUtterance('gauthaaam nikku!');
       utterance.rate = 1.2;
       utterance.pitch = 1.3;
       utterance.volume = this.settings.masterVolume * this.settings.sfxVolume;

@@ -2,13 +2,8 @@ import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGameStore, LANE_POSITIONS } from '../../../store/gameStore';
-import { audioManager } from '../../../utils/AudioManager';
 
-interface PlayerProps {
-  onCollision?: () => void;
-}
-
-export function Player({ onCollision }: PlayerProps) {
+export function Player() {
   const meshRef = useRef<THREE.Group>(null);
   const targetLaneX = useRef(0);
   const velocityY = useRef(0);

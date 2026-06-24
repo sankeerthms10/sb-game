@@ -1,8 +1,7 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGameStore, LANE_POSITIONS } from '../../store/gameStore';
-import { ObstacleData, OBSTACLE_CONFIG } from './ObstacleManager';
 import { audioManager } from '../../utils/AudioManager';
 
 interface CollectibleProps {

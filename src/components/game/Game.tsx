@@ -272,7 +272,7 @@ function useTouchControls() {
 }
 
 export default function Game() {
-  const { gameState, pauseGame, resumeGame } = useGameStore();
+  const { gameState } = useGameStore();
   const [muted, setMuted] = useState(false);
 
   // Initialize audio once

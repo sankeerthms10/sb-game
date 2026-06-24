@@ -4,14 +4,6 @@ import { persist } from 'zustand/middleware';
 export type GameState = 'menu' | 'playing' | 'paused' | 'gameover';
 export type PowerUpType = 'speed' | 'shield' | 'magnet' | 'double';
 
-interface HighScore {
-  id?: number;
-  name: string;
-  score: number;
-  distance: number;
-  created_at?: string;
-}
-
 interface GameStore {
   // Game state
   gameState: GameState;
@@ -116,7 +108,7 @@ export const useGameStore = create<GameStore>()(
       resumeGame: () => set({ gameState: 'playing' }),
 
       endGame: () => {
-        const { score, highScore, distance } = get();
+        const { score, highScore } = get();
         const newHighScore = Math.max(score, highScore);
         set({
           gameState: 'gameover',

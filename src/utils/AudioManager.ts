@@ -1,16 +1,4 @@
-import { Howl, Howler } from 'howler';
-
-type SoundType =
-  | 'bgm'
-  | 'jump'
-  | 'slide'
-  | 'coin'
-  | 'powerup'
-  | 'crash'
-  | 'gameover'
-  | 'girlShout'
-  | 'boyShout'
-  | 'ambience';
+import { Howler } from 'howler';
 
 interface AudioSettings {
   masterVolume: number;
@@ -20,7 +8,6 @@ interface AudioSettings {
 }
 
 class AudioManager {
-  private sounds: Map<SoundType, Howl> = new Map();
   private settings: AudioSettings = {
     masterVolume: 1,
     musicVolume: 0.5,
@@ -33,54 +20,7 @@ class AudioManager {
 
   initialize() {
     if (this.initialized) return;
-
-    // Generate audio using Web Audio API
-    this.createSynthSounds();
     this.initialized = true;
-  }
-
-  private createSynthSounds() {
-    // Create audio context for synthetic sounds
-    const createTone = (frequency: number, duration: number, type: OscillatorType = 'sine') => {
-      return () => {
-        if (this.settings.muted) return;
-
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-
-        oscillator.frequency.value = frequency;
-        oscillator.type = type;
-
-        const volume = this.settings.masterVolume * this.settings.sfxVolume;
-        gainNode.gain.setValueAtTime(volume * 0.3, audioContext.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
-
-        oscillator.start(audioContext.currentTime);
-        oscillator.stop(audioContext.currentTime + duration);
-      };
-    };
-
-    // Create sound effects using data URIs and Web Audio
-    this.sounds.set('jump', new Howl({
-      src: ['data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU'],
-      volume: 0.5,
-      onloaderror: () => {
-        // Fallback to synth
-        console.log('Using synth for jump');
-      },
-    }));
-
-    // Use Web Audio API for all sounds with proper synthesis
-    this.playJumpSound = () => this.playSynthTone([400, 500, 600], 0.15, 'square');
-    this.playSlideSound = () => this.playSynthTone([200, 150], 0.2, 'sawtooth');
-    this.playCoinSound = () => this.playSynthTone([800, 1000, 1200], 0.1, 'sine');
-    this.playPowerupSound = () => this.playSynthTone([400, 600, 800, 1000], 0.3, 'sine');
-    this.playCrashSound = () => this.playSynthTone([100, 80, 60], 0.3, 'sawtooth');
-    this.playGameOverSound = () => this.playSynthTone([400, 300, 200, 100], 0.8, 'sawtooth');
   }
 
   private playSynthTone = (frequencies: number[], duration: number, type: OscillatorType = 'sine') => {
@@ -113,13 +53,12 @@ class AudioManager {
     }
   };
 
-  // Public sound methods
-  playJumpSound: () => void = () => {};
-  playSlideSound: () => void = () => {};
-  playCoinSound: () => void = () => {};
-  playPowerupSound: () => void = () => {};
-  playCrashSound: () => void = () => {};
-  playGameOverSound: () => void = () => {};
+  playJumpSound = () => this.playSynthTone([400, 500, 600], 0.15, 'square');
+  playSlideSound = () => this.playSynthTone([200, 150], 0.2, 'sawtooth');
+  playCoinSound = () => this.playSynthTone([800, 1000, 1200], 0.1, 'sine');
+  playPowerupSound = () => this.playSynthTone([400, 600, 800, 1000], 0.3, 'sine');
+  playCrashSound = () => this.playSynthTone([100, 80, 60], 0.3, 'sawtooth');
+  playGameOverSound = () => this.playSynthTone([400, 300, 200, 100], 0.8, 'sawtooth');
 
   playGirlShout() {
     if (this.settings.muted) return;
@@ -150,7 +89,6 @@ class AudioManager {
   }
 
   startBGM() {
-    // Create ambient battlefield sound
     this.playBattlefieldAmbience();
   }
 
@@ -171,7 +109,6 @@ class AudioManager {
       const volume = this.settings.masterVolume * this.settings.musicVolume * 0.1;
       gainNode.gain.value = volume;
 
-      // Create noise for wind/explosion ambience
       const bufferSize = 2 * audioContext.sampleRate;
       const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -191,7 +128,6 @@ class AudioManager {
   }
 
   stopBGM() {
-    // Stop all sounds
     Howler.stop();
   }
 
@@ -225,8 +161,6 @@ class AudioManager {
   cleanup() {
     this.stopBGM();
     this.stopGirlShoutLoop();
-    this.sounds.forEach((sound) => sound.unload());
-    this.sounds.clear();
   }
 }
 

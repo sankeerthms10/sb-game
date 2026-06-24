@@ -276,7 +276,7 @@ export function Obstacle({ data, onRemove }: ObstacleProps) {
 
     // Check collision
     const config = OBSTACLE_CONFIG[data.type];
-    const { playerPosition, hasShield, girlCatchUp } = useGameStore.getState();
+    const { hasShield, girlCatchUp } = useGameStore.getState();
 
     const playerLaneX = LANE_POSITIONS[useGameStore.getState().currentLane];
 

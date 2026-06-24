@@ -17,6 +17,7 @@ class AudioManager {
   private initialized = false;
   private girlShoutInterval: ReturnType<typeof setInterval> | null = null;
   private lastBoyShout = 0;
+  private lastGirlShout = 0;
 
   initialize() {
     if (this.initialized) return;
@@ -62,29 +63,100 @@ class AudioManager {
 
   playGirlShout() {
     if (this.settings.muted) return;
-    this.playSynthTone([300, 350, 400, 350, 300], 0.5, 'sawtooth');
+
+    // Use Web Speech API to speak "STOP GAUTHAM STOP"
+    if ('speechSynthesis' in window) {
+      // Cancel any ongoing speech
+      speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance('STOP GAUTHAM STOP!');
+      utterance.rate = 1.2;
+      utterance.pitch = 1.3;
+      utterance.volume = this.settings.masterVolume * this.settings.sfxVolume;
+
+      // Try to get a female voice
+      const voices = speechSynthesis.getVoices();
+      const femaleVoice = voices.find(voice =>
+        voice.name.toLowerCase().includes('female') ||
+        voice.name.toLowerCase().includes('samantha') ||
+        voice.name.toLowerCase().includes('victoria') ||
+        voice.name.toLowerCase().includes('karen') ||
+        voice.name.toLowerCase().includes('google') && voice.name.toLowerCase().includes('female')
+      );
+
+      if (femaleVoice) {
+        utterance.voice = femaleVoice;
+      }
+
+      utterance.onerror = () => {
+        // Fallback to synth tone if speech fails
+        this.playSynthTone([300, 350, 400, 350, 300], 0.5, 'sawtooth');
+      };
+
+      speechSynthesis.speak(utterance);
+    } else {
+      // Fallback to synth tone
+      this.playSynthTone([300, 350, 400, 350, 300], 0.5, 'sawtooth');
+    }
   }
 
   playBoyShout() {
     if (this.settings.muted || Date.now() - this.lastBoyShout < 3000) return;
     this.lastBoyShout = Date.now();
-    this.playSynthTone([200, 250, 300, 250], 0.4, 'square');
+
+    // Use Web Speech API to speak "I WILL EXPLAIN"
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance('I WILL EXPLAIN!');
+      utterance.rate = 1.3;
+      utterance.pitch = 0.9;
+      utterance.volume = this.settings.masterVolume * this.settings.sfxVolume;
+
+      // Try to get a male voice
+      const voices = speechSynthesis.getVoices();
+      const maleVoice = voices.find(voice =>
+        voice.name.toLowerCase().includes('male') ||
+        voice.name.toLowerCase().includes('david') ||
+        voice.name.toLowerCase().includes('james') ||
+        voice.name.toLowerCase().includes('daniel') ||
+        voice.name.toLowerCase().includes('google') && voice.name.toLowerCase().includes('male')
+      );
+
+      if (maleVoice) {
+        utterance.voice = maleVoice;
+      }
+
+      speechSynthesis.speak(utterance);
+    } else {
+      this.playSynthTone([200, 250, 300, 250], 0.4, 'square');
+    }
   }
 
   startGirlShoutLoop() {
     if (this.girlShoutInterval) return;
 
+    // Load voices (needed for some browsers)
+    if ('speechSynthesis' in window) {
+      speechSynthesis.getVoices();
+    }
+
     this.girlShoutInterval = setInterval(() => {
-      if (!this.settings.muted) {
+      if (!this.settings.muted && Date.now() - this.lastGirlShout > 4000) {
+        this.lastGirlShout = Date.now();
         this.playGirlShout();
       }
-    }, 5000 + Math.random() * 3000);
+    }, 4000 + Math.random() * 2000);
   }
 
   stopGirlShoutLoop() {
     if (this.girlShoutInterval) {
       clearInterval(this.girlShoutInterval);
       this.girlShoutInterval = null;
+    }
+    // Cancel any ongoing speech
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
     }
   }
 
@@ -148,6 +220,9 @@ class AudioManager {
     this.settings.muted = !this.settings.muted;
     if (this.settings.muted) {
       Howler.mute(true);
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
     } else {
       Howler.mute(false);
     }

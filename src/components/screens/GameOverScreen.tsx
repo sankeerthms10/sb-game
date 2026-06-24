@@ -31,7 +31,10 @@ export function GameOverScreen() {
         {/* Girl's message */}
         <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 mb-8">
           <p className="text-red-300 text-lg italic">
-            "WHY AREN'T YOU LISTENING TO MY VOICE MESSAGE?"
+            "ഗൗതമ് അവിടെ നിക്കൂ!" (Gautham, avde nikku!)
+          </p>
+          <p className="text-red-200 text-sm mt-2">
+            "Gautham, stop there!"
           </p>
         </div>
 

@@ -64,38 +64,44 @@ class AudioManager {
   playGirlShout() {
     if (this.settings.muted) return;
 
-    // Use Web Speech API to speak "STOP GAUTHAM STOP"
+    // Use Web Speech API to speak Malayalam: "ഗൗതമ് അവിടെ നിക്കൂ" (Gautham avde nikku - Gautham, stop there!)
     if ('speechSynthesis' in window) {
-      // Cancel any ongoing speech
       speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance('gauthaaam nikku!');
-      utterance.rate = 1.2;
+      // Malayalam text: "ഗൗതമ് അവിടെ നിക്കൂ!"
+      const utterance = new SpeechSynthesisUtterance('ഗൗതമ് അവിടെ നിക്കൂ!');
+      utterance.lang = 'ml-IN'; // Malayalam language code
+      utterance.rate = 1.1;
       utterance.pitch = 1.3;
       utterance.volume = this.settings.masterVolume * this.settings.sfxVolume;
 
-      // Try to get a female voice
+      // Try to get a Malayalam voice, or fallback to any Indian voice
       const voices = speechSynthesis.getVoices();
-      const femaleVoice = voices.find(voice =>
-        voice.name.toLowerCase().includes('female') ||
-        voice.name.toLowerCase().includes('samantha') ||
-        voice.name.toLowerCase().includes('victoria') ||
-        voice.name.toLowerCase().includes('karen') ||
-        voice.name.toLowerCase().includes('google') && voice.name.toLowerCase().includes('female')
+      const malayalamVoice = voices.find(voice =>
+        voice.lang.includes('ml') ||
+        voice.lang.includes('ML') ||
+        voice.name.toLowerCase().includes('malayalam')
       );
 
-      if (femaleVoice) {
-        utterance.voice = femaleVoice;
+      if (malayalamVoice) {
+        utterance.voice = malayalamVoice;
+      } else {
+        // Fallback to any Indian voice
+        const indianVoice = voices.find(voice =>
+          voice.lang.includes('IN') ||
+          voice.name.toLowerCase().includes('indian')
+        );
+        if (indianVoice) {
+          utterance.voice = indianVoice;
+        }
       }
 
       utterance.onerror = () => {
-        // Fallback to synth tone if speech fails
         this.playSynthTone([300, 350, 400, 350, 300], 0.5, 'sawtooth');
       };
 
       speechSynthesis.speak(utterance);
     } else {
-      // Fallback to synth tone
       this.playSynthTone([300, 350, 400, 350, 300], 0.5, 'sawtooth');
     }
   }
@@ -104,27 +110,35 @@ class AudioManager {
     if (this.settings.muted || Date.now() - this.lastBoyShout < 3000) return;
     this.lastBoyShout = Date.now();
 
-    // Use Web Speech API to speak "I WILL EXPLAIN"
+    // Use Web Speech API to speak Malayalam: "നിന്നെ എന്നെ കിട്ടൂലാ" (Nink enne kitoola - You can't catch me!)
     if ('speechSynthesis' in window) {
       speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance('I WILL EXPLAIN!');
-      utterance.rate = 1.3;
+      // Malayalam text: "നിന്നെ എന്നെ കിട്ടൂലാ!"
+      const utterance = new SpeechSynthesisUtterance('നിന്നെ എന്നെ കിട്ടൂലാ!');
+      utterance.lang = 'ml-IN';
+      utterance.rate = 1.2;
       utterance.pitch = 0.9;
       utterance.volume = this.settings.masterVolume * this.settings.sfxVolume;
 
-      // Try to get a male voice
+      // Try to get a Malayalam voice
       const voices = speechSynthesis.getVoices();
-      const maleVoice = voices.find(voice =>
-        voice.name.toLowerCase().includes('male') ||
-        voice.name.toLowerCase().includes('david') ||
-        voice.name.toLowerCase().includes('james') ||
-        voice.name.toLowerCase().includes('daniel') ||
-        voice.name.toLowerCase().includes('google') && voice.name.toLowerCase().includes('male')
+      const malayalamVoice = voices.find(voice =>
+        voice.lang.includes('ml') ||
+        voice.lang.includes('ML') ||
+        voice.name.toLowerCase().includes('malayalam')
       );
 
-      if (maleVoice) {
-        utterance.voice = maleVoice;
+      if (malayalamVoice) {
+        utterance.voice = malayalamVoice;
+      } else {
+        const indianVoice = voices.find(voice =>
+          voice.lang.includes('IN') ||
+          voice.name.toLowerCase().includes('indian')
+        );
+        if (indianVoice) {
+          utterance.voice = indianVoice;
+        }
       }
 
       speechSynthesis.speak(utterance);
@@ -154,7 +168,6 @@ class AudioManager {
       clearInterval(this.girlShoutInterval);
       this.girlShoutInterval = null;
     }
-    // Cancel any ongoing speech
     if ('speechSynthesis' in window) {
       speechSynthesis.cancel();
     }

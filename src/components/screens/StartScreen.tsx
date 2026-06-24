@@ -39,10 +39,13 @@ export function StartScreen({ muted, onToggleMute }: StartScreenProps) {
 
         {/* Story */}
         <div className="max-w-2xl mx-auto mb-8 p-4 bg-black/50 rounded-lg border border-red-500/30">
-          <p className="text-gray-400 italic">
-            "WHY AREN'T YOU LISTENING TO MY VOICE MESSAGE?"
+          <p className="text-red-400 italic text-lg">
+            "ഗൗതമ് അവിടെ നിക്കൂ!" (Gautham, avde nikku!)
           </p>
-          <p className="text-red-400 mt-2 font-bold">
+          <p className="text-gray-400 text-sm mt-1">
+            "Gautham, stop there!"
+          </p>
+          <p className="text-yellow-400 mt-3 font-bold">
             Run for your life before she catches you!
           </p>
         </div>
